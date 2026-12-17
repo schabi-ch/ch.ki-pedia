@@ -1,8 +1,11 @@
 <template>
-  <q-btn flat dense no-caps class="search-language-btn" icon="language" icon-right="expand_more" :label="buttonLabel"
-    :aria-label="switchLabel">
-    <q-tooltip>{{ switchLabel }}</q-tooltip>
-    <q-menu auto-close anchor="bottom middle" self="top middle" class="search-language-menu">
+  <q-btn flat dense no-caps class="search-language-btn" :class="{ 'search-language-btn--compact': compact }"
+    icon="language" :icon-right="compact ? undefined : 'expand_more'" :label="compact ? undefined : buttonLabel"
+    :round="compact" :aria-label="compact ? `${switchLabel}: ${buttonLabel}` : switchLabel">
+    <q-tooltip>{{ compact ? buttonLabel : switchLabel }}</q-tooltip>
+    <q-menu auto-close :anchor="alignRight ? 'bottom right' : 'bottom middle'"
+      :self="alignRight ? 'top right' : 'top middle'" :offset="alignRight ? [0, 12] : [0, 0]"
+      class="search-language-menu">
       <q-list separator style="min-width: 240px;">
         <q-item-label header class="search-language-menu-header">{{ switchLabel }}</q-item-label>
         <q-item v-for="option in localeOptions" :key="option.value" clickable :active="option.value === currentLocale"
@@ -31,6 +34,19 @@ import { UI_LOCALE_OPTIONS, uiLocaleLabel } from 'src/utils/ui-locales';
 // getWikiLang() in boot/i18n.ts), so switching here changes both.
 export default defineComponent({
   name: 'SearchLanguageSelector',
+
+  props: {
+    // Show only the globe icon (the current language is in the tooltip).
+    compact: {
+      type: Boolean,
+      default: false,
+    },
+    // Open the menu right-aligned, e.g. when placed at the end of a search field.
+    alignRight: {
+      type: Boolean,
+      default: false,
+    },
+  },
 
   emits: ['change'],
 
@@ -76,6 +92,14 @@ export default defineComponent({
 
 .search-language-btn :deep(.q-icon) {
   font-size: 18px;
+}
+
+.search-language-btn--compact {
+  padding: 6px;
+}
+
+.search-language-btn--compact :deep(.q-icon) {
+  font-size: 22px;
 }
 
 .search-language-menu-header {

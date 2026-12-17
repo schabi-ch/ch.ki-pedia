@@ -1,5 +1,6 @@
 import about from './about';
 import education from './education';
+import home from './home';
 import imprintPage from './imprint-page';
 import privacyPage from './privacy-page';
 
@@ -17,16 +18,20 @@ export default {
     fontTooltip: 'Adjust font',
     darkModeTooltip: 'Enable dark mode',
     lightModeTooltip: 'Enable light mode',
+    navLabel: 'Learn more',
   },
   footer: {
     imprint: 'Imprint',
     privacy: 'Privacy policy',
+    project: '{brandName}. A project by Wikimedia CH and Schabi',
+    licenseLabel: 'Wikipedia texts:',
   },
   homeButtons: {
     whatIs: 'What is {brandName}?',
     inClass: '{brandName} in the classroom',
   },
   education,
+  home,
   about,
   imprintPage,
   privacyPage,

@@ -12,6 +12,8 @@
           </q-icon>
         </router-link>
 
+        <site-nav-links v-if="showHeaderNav" variant="header" :compact="compactHeaderNav" />
+
         <q-space />
         <template v-if="isArticlePage">
           <q-btn v-if="isMobileScreen" round dense flat icon="search" color="white" @click="mobileSearchOpen = true">
@@ -125,6 +127,11 @@
     <q-footer class="page-footer">
       <q-toolbar class="footer-toolbar">
         <div class="footer-links">
+          <span class="footer-project">{{ $t('footer.project', { brandName: branding.brandName }) }}</span>
+          <span class="footer-license">
+            {{ $t('footer.licenseLabel') }}
+            <a :href="licenseUrl" target="_blank" rel="noopener license" class="footer-license-link">CC BY-SA 4.0</a>
+          </span>
           <router-link to="/imprint" class="footer-link">{{ $t('footer.imprint') }}</router-link>
           <router-link to="/privacy" class="footer-link">{{ $t('footer.privacy') }}</router-link>
         </div>
@@ -142,9 +149,12 @@ import { saveLocale, wikiLangForLocale } from 'boot/i18n';
 import { useWikipediaStore, type FontFamily, type FontSizeLevel } from 'stores/wikipedia';
 import ArticleToc from 'components/ArticleToc.vue';
 import HeaderSearchForm from 'components/HeaderSearchForm.vue';
+import SiteNavLinks from 'components/SiteNavLinks.vue';
+import { SITE_NAV_PLACEMENT } from 'src/utils/site-nav';
 import { resolveCurrentBranding } from 'src/utils/branding';
 import { getWikiLanguageLabel } from 'src/utils/wiki-language-labels';
 import { UI_LOCALE_OPTIONS, uiLocaleLabel } from 'src/utils/ui-locales';
+import { WIKIPEDIA_LICENSE_URL } from 'src/utils/article-attribution';
 
 const DARK_STORAGE_KEY = 'ki-pedia-dark';
 
@@ -174,6 +184,7 @@ export default defineComponent({
   components: {
     ArticleToc,
     HeaderSearchForm,
+    SiteNavLinks,
   },
 
   setup () {
@@ -200,6 +211,9 @@ export default defineComponent({
     const currentLocale = computed(() => locale.value);
     const showHeaderBrand = computed(() => $q.screen.gt.xs);
     const isMobileScreen = computed(() => $q.screen.xs);
+    const showHeaderNav = SITE_NAV_PLACEMENT === 'header';
+    // Inline links need room; next to the article search they only fit on wide screens.
+    const compactHeaderNav = computed(() => (isArticlePage.value ? !$q.screen.gt.md : !$q.screen.gt.sm));
 
     function languageLabelFor (code: string) {
       const key = `languages.${code}`;
@@ -327,6 +341,9 @@ export default defineComponent({
       articleLanguageNoticeText,
       mobileSearchOpen,
       showHeaderBrand,
+      showHeaderNav,
+      compactHeaderNav,
+      licenseUrl: WIKIPEDIA_LICENSE_URL,
       isMobileScreen,
       currentLocaleLabel,
       localeTooltipLabel,
@@ -546,11 +563,54 @@ export default defineComponent({
 .footer-links {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 0;
   width: 100%;
   min-height: 56px;
   flex-wrap: wrap;
+}
+
+.footer-project {
+  /* Pushes Impressum/Datenschutz to the right edge. */
+  margin-right: auto;
+  padding-right: 24px;
+  color: rgba(54, 38, 83, 0.72);
+  font-size: 0.92rem;
+}
+
+.footer-license {
+  color: rgba(54, 38, 83, 0.72);
+  font-size: 0.92rem;
+}
+
+.footer-license-link {
+  color: inherit;
+}
+
+.footer-license-link:hover {
+  color: rgba(54, 38, 83, 0.94);
+}
+
+.body--dark .footer-license {
+  color: rgba(241, 243, 249, 0.68);
+}
+
+.body--dark .footer-license-link:hover {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.footer-license+.footer-link::before,
+.footer-link+.footer-link::before {
+  content: '·';
+  margin-left: 24px;
+  margin-right: 24px;
+  color: rgba(54, 38, 83, 0.4);
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.body--dark .footer-project {
+  color: rgba(241, 243, 249, 0.68);
 }
 
 .footer-link {
@@ -565,15 +625,6 @@ export default defineComponent({
   color: rgba(54, 38, 83, 0.94);
 }
 
-.footer-link+.footer-link::before {
-  content: '·';
-  margin-left: 24px;
-  margin-right: 24px;
-  color: rgba(54, 38, 83, 0.4);
-  font-weight: bold;
-  pointer-events: none;
-}
-
 .body--dark .footer-link {
   color: rgba(241, 243, 249, 0.68);
 }
@@ -583,6 +634,7 @@ export default defineComponent({
   color: rgba(255, 255, 255, 0.92);
 }
 
+.body--dark .footer-license+.footer-link::before,
 .body--dark .footer-link+.footer-link::before {
   color: rgba(241, 243, 249, 0.35);
 }
@@ -596,6 +648,21 @@ export default defineComponent({
     font-size: 0.78rem;
   }
 
+  /* The project line gets its own row above the legal links. */
+  .footer-project {
+    width: 100%;
+    padding-top: 10px;
+    padding-right: 0;
+    margin-right: 0;
+    text-align: center;
+    font-size: 0.78rem;
+  }
+
+  .footer-license {
+    font-size: 0.78rem;
+  }
+
+  .footer-license+.footer-link::before,
   .footer-link+.footer-link::before {
     margin-left: 18px;
     margin-right: 18px;

@@ -1,5 +1,6 @@
 import about from '../de/about';
 import education from '../de/education';
+import home from '../de/home';
 import imprintPage from '../de/imprint-page';
 import privacyPage from '../de/privacy-page';
 
@@ -17,16 +18,20 @@ export default {
     fontTooltip: 'Adattar la scrittira',
     darkModeTooltip: 'Activar il modus stgir',
     lightModeTooltip: 'Activar il modus cler',
+    navLabel: 'Dapli infurmaziuns',
   },
   footer: {
     imprint: 'Impressum',
     privacy: 'Protecziun da datas',
+    project: '{brandName}. In project da Wikimedia CH e Schabi',
+    licenseLabel: 'Texts da Wikipedia:',
   },
   homeButtons: {
     whatIs: 'Tge è {brandName}?',
     inClass: '{brandName} en l’instrucziun',
   },
   education,
+  home,
   about,
   imprintPage,
   privacyPage,
